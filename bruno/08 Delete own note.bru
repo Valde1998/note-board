@@ -1,0 +1,20 @@
+meta {
+  name: Delete own note
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{baseUrl}}/notes/{{noteId}}
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{aliceToken}}
+}
+
+tests {
+  test("Delete own note", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

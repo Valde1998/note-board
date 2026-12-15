@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Note Board",
+    "slug": "note-board",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "dk.valde1998.noteboard"
+    },
+    "owner": "valdemar98",
+    "extra": {
+      "eas": {
+        "projectId": "17cec8e7-82c3-4334-b79e-08c3ceb54920"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/17cec8e7-82c3-4334-b79e-08c3ceb54920"
+    },
+    "ios": {
+      "runtimeVersion": {
+        "policy": "appVersion"
+      }
+    }
+  }
+}

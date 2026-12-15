@@ -1,0 +1,52 @@
+name: note-board
+
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: note_board
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set the database admin password}
+      DB_PASS: ${DB_PASS:?Set a separate application password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/schema.sql:ro
+      - ./database/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d note_board"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: note_board
+      DB_PASS: ${DB_PASS:?Set a separate application password}
+      DB_NAME: note_board
+      DB_SSL: "false"
+      JWT_SECRET: ${JWT_SECRET:?Set a random JWT secret of at least 32 characters}
+      WEB_ORIGIN: ${WEB_ORIGIN:?Set the web origin}
+      PORT: 4200
+    ports:
+      - "127.0.0.1:${API_PORT:-4200}:4200"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?Set the browser API URL before building}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3300}:3000"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

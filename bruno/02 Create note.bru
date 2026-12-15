@@ -1,0 +1,29 @@
+meta {
+  name: Create note
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/notes
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{aliceToken}}
+}
+
+body:json {
+  {"title":"NestJS revision","content":"Practice controllers, services and TypeORM.","kind":"NOTE","dueAt":null,"tags":["nestjs","revision"]}
+}
+
+script:post-response {
+  bru.setVar("noteId", res.getBody().id);
+}
+
+tests {
+  test("Create note", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

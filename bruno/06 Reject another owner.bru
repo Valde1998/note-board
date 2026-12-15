@@ -1,0 +1,25 @@
+meta {
+  name: Reject another owner
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/notes/{{noteId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{bobToken}}
+}
+
+body:json {
+  {"title": "Bob tries to edit", "content": "The API must reject this change.", "kind": "NOTE", "dueAt": null, "tags": []}
+}
+
+tests {
+  test("Bob cannot edit Alice's note", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

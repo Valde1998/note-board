@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "Note Board",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

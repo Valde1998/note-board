@@ -1,0 +1,20 @@
+meta {
+  name: Confirm note removed
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/notes/{{noteId}}
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{bobToken}}
+}
+
+tests {
+  test("Confirm note removed", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

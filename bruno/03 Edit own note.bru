@@ -1,0 +1,25 @@
+meta {
+  name: Edit own note
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/notes/{{noteId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{aliceToken}}
+}
+
+body:json {
+  {"title":"Updated NestJS revision","content":"Practice controllers, services and TypeORM.","kind":"NOTE","dueAt":null,"tags":["nestjs"]}
+}
+
+tests {
+  test("Edit own note", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

@@ -1,0 +1,32 @@
+{
+  "name": "note-board-api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "seed": "node dist/seed.js",
+    "test": "npm run build && node --env-file=.env.test --test test/api.test.mjs"
+  },
+  "engines": { "node": "24.x" },
+  "dependencies": {
+    "@nestjs/common": "11.2.9",
+    "@nestjs/core": "11.2.9",
+    "@nestjs/platform-express": "11.2.9",
+    "@nestjs/config": "^4.0.0",
+    "@nestjs/jwt": "11.0.2",
+    "@nestjs/typeorm": "11.0.3",
+    "bcryptjs": "^3.0.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.0",
+    "pg": "^8.16.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typeorm": "0.3.31"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.0"
+  }
+}

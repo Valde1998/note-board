@@ -1,0 +1,25 @@
+meta {
+  name: Login Bob
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {"email": "bob@example.com", "password": "NoteBoard123!"}
+}
+
+script:post-response {
+  bru.setVar("bobToken", res.getBody().token);
+}
+
+tests {
+  test("Bob can log in", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
