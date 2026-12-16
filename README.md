@@ -2,7 +2,7 @@
 
 Valdemar Degn Thyboe Christensen (`Valde1998`) · Individual Full-stack exam project
 
-[Private repository](https://github.com/Valde1998/note-board) · [Official assignment](https://ek.itslearning.com/main.aspx?CourseID=7577&ElementID=1581629&ElementType=131072)
+[GitHub repository](https://github.com/Valde1998/note-board) · [Official assignment](https://ek.itslearning.com/main.aspx?CourseID=7577&ElementID=1581629&ElementType=131072)
 
 Note Board is a small app for shared notes and reminders. Users can register, log in and edit their name and bio. The web app can create, read, edit and delete notes. The mobile app can read, search and filter the same notes. Reminders show a due date; they do not send notifications.
 
@@ -12,7 +12,7 @@ Note Board is a small app for shared notes and reminders. Users can register, lo
 
 [Open Note Board](https://notes.35.214.235.227.sslip.io) · [Download Android APK](https://notes.35.214.235.227.sslip.io/note-board.apk)
 
-iPhone: [open the Expo Go QR code](https://qr.expo.dev/eas-update?projectId=17cec8e7-82c3-4334-b79e-08c3ceb54920&groupId=4041eb77-fd0d-46ac-9d33-64a4248e1a7b). Sign in to Expo Go with the project's account (`valdemar98`), scan with Camera and open in Expo Go. This hosted preview uses the public API and works without a local Expo server or the computer's Wi-Fi. Expo Go previews require project membership; the Android APK is the public mobile download for reviewers.
+iPhone: [open the Expo Go QR code](https://qr.expo.dev/eas-update?projectId=17cec8e7-82c3-4334-b79e-08c3ceb54920&branchId=01a27c19-51e1-7fca-aeff-76bf809f5dba). Sign in to Expo Go with the project's account (`valdemar98`), scan with Camera and open in Expo Go. This hosted preview uses the public API and works without a local Expo server or the computer's Wi-Fi. Expo Go previews require project membership; the Android APK is the public mobile download for reviewers.
 
 Local web: http://localhost:3300 · API: http://localhost:4200
 
@@ -81,7 +81,7 @@ For Expo Go on a phone, join the computer's Wi-Fi and set `EXPO_PUBLIC_API_URL` 
 | `mobile/` | React Native/Expo login, note list, filters and details |
 | `backend/src/auth/` | Registration, login, profile and JWT guard |
 | `backend/src/notes/` | Note/tag entities, DTO, controller and service |
-| `database/` | PostgreSQL schema, additive migration and container initialisation |
+| `database/` | PostgreSQL schema and container initialisation |
 | `bruno/` | Ordered requests for login, CRUD and two-user access checks |
 
 Both clients call the same NestJS REST API: controller → DTO validation → service → TypeORM repository → PostgreSQL. The guard checks the JWT and current user. The service checks ownership using the token's user ID. Clients cannot choose another owner. Note and tag changes are saved in one transaction.
@@ -89,6 +89,18 @@ Both clients call the same NestJS REST API: controller → DTO validation → se
 `users` has a one-to-many relation to `notes` through `owner_id`. `notes` and `tags` have a many-to-many relation through `note_tags`. Its composite primary key prevents duplicate pairs. Deleting a note deletes its join rows, while shared tags remain available. Automatic TypeORM schema changes are disabled.
 
 API/TypeScript fields use camelCase; SQL uses snake_case. Nest files follow names such as `notes.service.ts`. React components use PascalCase. Dates are stored with time zones and shown in the device's local time.
+
+### Follow one save
+
+Start here to understand the main flow:
+
+1. `web/app/components/NoteForm.tsx` collects the title, content, date and tags.
+2. `saveNote` in `web/app/page.tsx` sends POST or PUT through `web/app/lib/api.ts`.
+3. `backend/src/notes/notes.controller.ts` receives the request. The guard checks login and the DTO validates input.
+4. `backend/src/notes/notes.service.ts` checks the owner and saves the note and tags in one transaction.
+5. TypeORM maps the entities to the tables in `database/schema.sql`. The API returns the saved note to the page.
+
+The mobile app reads the same data with GET `/notes`. Pressing Refresh loads the current list again.
 
 ## API
 
@@ -117,7 +129,7 @@ API tests use only a separate database. Create `note_board_test`, owned by `note
 
 Web: `npm run typecheck` and `npm run build`. Mobile: `npm run typecheck`, `npm run export` (Android) and `npm run export:ios`. Exports verify bundles; they do not replace a physical device test. Bruno's Local collection runs in order and removes the note it creates.
 
-Passed: five API test groups covering authentication/profile, validation/shared tags, ownership, restart persistence and cascading delete; web typecheck/build; mobile typecheck and Android/iOS exports. Browser checks passed registration, login, create/edit, reminder dates, search, tags, My notes, profile and shared reading as another user. Only owners see edit/delete controls. Public HTTPS login/Refresh and API checks also passed, including rejected edits/deletes by another user. Synthetic test data was removed and the two demo notes remain. Valdemar confirmed that the hosted Expo Go preview opens on his iPhone and that login, shared notes and Refresh work against the public API. The APK has not been installed on a physical Android device.
+Passed: six API test groups covering authentication/profile, validation/shared tags, ownership, restart persistence, cascading delete and invalid reminder dates; web typecheck/build; mobile typecheck and Android/iOS exports. Browser checks passed registration, login, create/edit, reminder dates, search, tags, My notes, profile and shared reading as another user. Only owners see edit/delete controls. Public HTTPS login/Refresh and API checks also passed, including rejected edits/deletes by another user. Synthetic test data was removed and the two demo notes remain. Valdemar confirmed that the hosted Expo Go preview opens on his iPhone and that login, shared notes and Refresh work against the public API. The APK has not been installed on a physical Android device.
 
 Production dependency checks found no critical or high vulnerabilities after a targeted cross-spawn lockfile update. Three moderate findings remain in the backend's TypeORM/glob dependency chain. Web has no reported findings.
 
@@ -138,7 +150,7 @@ The current deployment uses the existing Google Cloud Ubuntu server and its Cadd
 
 `mobile/eas.json` has an Android preview APK profile, linked to [@valdemar98/note-board](https://expo.dev/accounts/valdemar98/projects/note-board). Its preview `EXPO_PUBLIC_API_URL` is the public Note Board HTTPS API. [The build](https://expo.dev/accounts/valdemar98/projects/note-board/builds/a1e9144c-099f-4434-b9c4-c8399b9c2948) finished within the verified free quota. The actual upload archive excluded private environment files, caches and dependencies. The downloaded APK passed ZIP checks and contains the correct package name and public API URL. Its server copy is also available through Caddy, so the download does not depend on Expo's expiry date. Physical installation/runtime testing remains open. For another build, check the free quota and run `npx eas-cli@27.11.0 build --platform android --profile preview` from `mobile/`.
 
-For iPhone testing, `expo-updates` and an iOS runtime setting provide a hosted Expo Go preview. It was published on the separate Expo branch `iphone-preview` using the free plan. The iOS export was checked to contain the public HTTPS API URL. This setup does not add update support to the existing Android APK. To publish a new iPhone preview, run `npx eas-cli@27.11.0 update --branch iphone-preview --platform ios --environment preview --message "Describe the change"` from `mobile/`. The command exports and uploads the mobile bundle; it does not start a development server. A new update group gets a new QR link.
+For iPhone testing, `expo-updates` and an iOS runtime setting provide a hosted Expo Go preview. It was published on the separate Expo branch `iphone-preview` using the free plan. The iOS export was checked to contain the public HTTPS API URL. This setup does not add update support to the existing Android APK. To publish a new iPhone preview, run `npx eas-cli@27.11.0 update --branch iphone-preview --platform ios --environment preview --message "Describe the change"` from `mobile/`. The command exports and uploads the mobile bundle; it does not start a development server. The QR code above opens the latest iPhone preview from that branch.
 
 ## AI assistance
 
