@@ -37,29 +37,30 @@ export default function Home() {
     try {
       await action();
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401 && login) {
+      if (error instanceof ApiError && error.status === 401) {
         logOut();
-        setMessage("Your session expired. Please log in again.");
-      } else {
-        setMessage(error instanceof Error ? error.message : "The request failed.");
       }
+      setMessage(error instanceof Error ? error.message : "The request failed.");
     } finally {
       setBusy(false);
     }
   }
 
-  async function loadNotes(token: string) {
-    const list = await request<Note[]>("/notes", "GET", token);
+  function updateNotes(list: Note[]) {
     setNotes(list);
     setTag((current) => list.some((note) => note.tags.some((item) => item.name === current)) ? current : "");
+  }
+
+  async function loadNotes(token: string) {
+    updateNotes(await request<Note[]>("/notes", "GET", token));
   }
 
   function authenticate(mode: "login" | "register", input: AuthInput) {
     return run(async () => {
       const result = await request<Login>(`/auth/${mode}`, "POST", undefined, input);
-      await loadNotes(result.token);
       setLogin(result);
       setView("notes");
+      await loadNotes(result.token);
     });
   }
 
@@ -79,7 +80,11 @@ export default function Home() {
         selected ? `/notes/${selected.id}` : "/notes",
         selected ? "PUT" : "POST", login.token, input,
       );
-      await loadNotes(login.token);
+      if (selected) {
+        updateNotes(notes.map((note) => note.id === saved.id ? saved : note));
+      } else {
+        updateNotes([saved, ...notes]);
+      }
       setSelected(saved);
       setConfirmDelete(false);
       setView("detail");
@@ -91,7 +96,7 @@ export default function Home() {
     if (!login || !selected) return;
     return run(async () => {
       await request<void>(`/notes/${selected.id}`, "DELETE", login.token);
-      await loadNotes(login.token);
+      updateNotes(notes.filter((note) => note.id !== selected.id));
       setSelected(null);
       setConfirmDelete(false);
       setView("notes");
