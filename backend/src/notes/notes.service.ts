@@ -45,8 +45,9 @@ export class NotesService {
 
   async save(dto: NoteDto, ownerId: number, id?: number) {
     if (id !== undefined) this.checkId(id);
-    if (dto.kind === "REMINDER" && !dto.dueAt) {
-      throw new BadRequestException("A reminder needs a date and time.");
+    const dueAt = dto.kind === "REMINDER" ? new Date(dto.dueAt ?? "") : null;
+    if (dueAt && Number.isNaN(dueAt.getTime())) {
+      throw new BadRequestException("A reminder needs a valid date and time.");
     }
     const savedId = await this.database.transaction(async manager => {
       const notes = manager.getRepository(Note);
@@ -62,7 +63,7 @@ export class NotesService {
       note.title = dto.title;
       note.content = dto.content;
       note.kind = dto.kind;
-      note.dueAt = dto.kind === "REMINDER" ? new Date(dto.dueAt!) : null;
+      note.dueAt = dueAt;
       note.tags = dto.tags.length ? await tags.findBy({ name: In(dto.tags) }) : [];
       return (await notes.save(note)).id;
     });

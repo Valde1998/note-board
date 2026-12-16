@@ -286,3 +286,22 @@ test("owner deletion removes join rows while other notes and tags remain", async
   const tag = await database.query("SELECT id FROM tags WHERE id = $1", [sharedTagId]);
   assert.equal(tag.rows.length, 1);
 });
+
+test("unparseable ISO reminder dates return 400 without changing data", async () => {
+  const counts = "SELECT (SELECT count(*) FROM notes) AS notes, (SELECT count(*) FROM tags) AS tags, (SELECT count(*) FROM note_tags) AS links";
+  const before = await database.query(counts);
+  const original = await request("/notes/" + bobNoteId, "GET", bob.token);
+  const results = [];
+  for (const dueAt of ["2027-006T14:00:00Z", "2027-01-06T14Z"]) {
+    const input = noteInput({ kind: "REMINDER", dueAt, tags: [tagNames[0]] });
+    const created = await request("/notes", "POST", alice.token, input);
+    const edited = await request("/notes/" + bobNoteId, "PUT", bob.token, input);
+    results.push({ dueAt, create: created.status, edit: edited.status });
+  }
+  assert.deepEqual(results, [
+    { dueAt: "2027-006T14:00:00Z", create: 400, edit: 400 },
+    { dueAt: "2027-01-06T14Z", create: 400, edit: 400 },
+  ]);
+  assert.deepEqual((await request("/notes/" + bobNoteId, "GET", bob.token)).body, original.body);
+  assert.deepEqual((await database.query(counts)).rows, before.rows);
+});
