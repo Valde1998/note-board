@@ -1,20 +1,20 @@
 # Note Board
 
-Valdemar Degn Thyboe Christensen (`Valde1998`) · Individual Full-stack exam project
+Valdemar Degn Thyboe Christensen (`Valde1998`) Â· Individual Full-stack exam project
 
-[GitHub repository](https://github.com/Valde1998/note-board) · [Official assignment](https://ek.itslearning.com/main.aspx?CourseID=7577&ElementID=1581629&ElementType=131072)
+[GitHub repository](https://github.com/Valde1998/note-board) Â· [Official assignment](https://ek.itslearning.com/main.aspx?CourseID=7577&ElementID=1581629&ElementType=131072)
 
 Note Board is a small app for shared notes and reminders. Users can register, log in and edit their name and bio. The web app can create, read, edit and delete notes. The mobile app can read, search and filter the same notes. Reminders show a due date; they do not send notifications.
 
-[Start](#daily-start) · [Setup](#first-time-setup) · [Structure](#structure) · [API](#api) · [Checks](#checks) · [Hosting](#hosting) · [AI](#ai-assistance)
+[Start](#daily-start) Â· [Setup](#first-time-setup) Â· [Structure](#structure) Â· [API](#api) Â· [Checks](#checks) Â· [Hosting](#hosting) Â· [AI](#ai-assistance)
 
 ## Try it
 
-[Open Note Board](https://notes.35.214.235.227.sslip.io) · [Download Android APK](https://notes.35.214.235.227.sslip.io/note-board.apk)
+[Open Note Board](https://notes.35.214.235.227.sslip.io) Â· [Download Android APK](https://notes.35.214.235.227.sslip.io/note-board.apk)
 
 iPhone: [open the Expo Go QR code](https://qr.expo.dev/eas-update?projectId=17cec8e7-82c3-4334-b79e-08c3ceb54920&branchId=01a27c19-51e1-7fca-aeff-76bf809f5dba). Sign in to Expo Go with the project's account (`valdemar98`), scan with Camera and open in Expo Go. This hosted preview uses the public API and works without a local Expo server or the computer's Wi-Fi. Expo Go previews require project membership; the Android APK is the public mobile download for reviewers.
 
-Local web: http://localhost:3300 · API: http://localhost:4200
+Local web: http://localhost:3300 Â· API: http://localhost:4200
 
 Demo accounts: `alice@example.com` and `bob@example.com`, both with password `NoteBoard123!`. All logged-in users can read all notes. Only a note's owner can edit or delete it. There is one user role and no admin account. Passwords are hashed with bcrypt. JWTs stay in client memory and expire after 30 minutes; reloading the web page requires another login.
 
@@ -84,7 +84,7 @@ For Expo Go on a phone, join the computer's Wi-Fi and set `EXPO_PUBLIC_API_URL` 
 | `database/` | PostgreSQL schema and container initialisation |
 | `bruno/` | Ordered requests for login, CRUD and two-user access checks |
 
-Both clients call the same NestJS REST API: controller → DTO validation → service → TypeORM repository → PostgreSQL. The guard checks the JWT and current user. The service checks ownership using the token's user ID. Clients cannot choose another owner. Note and tag changes are saved in one transaction.
+Both clients call the same NestJS REST API: controller â†’ DTO validation â†’ service â†’ TypeORM repository â†’ PostgreSQL. The guard checks the JWT and current user. The service checks ownership using the token's user ID. Clients cannot choose another owner. Note and tag changes are saved in one transaction.
 
 `users` has a one-to-many relation to `notes` through `owner_id`. `notes` and `tags` have a many-to-many relation through `note_tags`. Its composite primary key prevents duplicate pairs. Deleting a note deletes its join rows, while shared tags remain available. Automatic TypeORM schema changes are disabled.
 
@@ -108,18 +108,18 @@ Send JSON. Protected routes require `Authorization: Bearer <token>`.
 
 | Method | Route | Access | Body/result |
 | --- | --- | --- | --- |
-| POST | `/auth/register` | Anyone | name, email, password → token and user |
-| POST | `/auth/login` | Anyone | email, password → token and user |
+| POST | `/auth/register` | Anyone | name, email, password â†’ token and user |
+| POST | `/auth/login` | Anyone | email, password â†’ token and user |
 | GET | `/auth/me` | Logged in | Current user's id, name, email and bio |
-| PUT | `/auth/me` | Logged in | name, bio → updated user |
+| PUT | `/auth/me` | Logged in | name, bio â†’ updated user |
 | GET | `/notes` | Logged in | Shared notes, owners and tags |
 | GET | `/notes/:id` | Logged in | One note |
-| POST | `/notes` | Logged in | Note fields → new note |
-| PUT | `/notes/:id` | Owner | Note fields → updated note |
-| DELETE | `/notes/:id` | Owner | No body → 204 |
+| POST | `/notes` | Logged in | Note fields â†’ new note |
+| PUT | `/notes/:id` | Owner | Note fields â†’ updated note |
+| DELETE | `/notes/:id` | Owner | No body â†’ 204 |
 | GET | `/tags` | Logged in | Available tags |
 
-Note fields are `title` (1–100 characters), `content` (1–2000), `kind` (`NOTE` or `REMINDER`), `dueAt` and `tags` (up to five names, each 1–30 characters). Tags are trimmed, lowercased and deduplicated. A reminder needs an ISO date/time with a time zone, such as `2027-01-06T14:00:00Z`. An ordinary note stores `dueAt: null`.
+Note fields are `title` (1â€“100 characters), `content` (1â€“2000), `kind` (`NOTE` or `REMINDER`), `dueAt` and `tags` (up to five names, each 1â€“30 characters). Tags are trimmed, lowercased and deduplicated. A reminder needs an ISO date/time with a time zone, such as `2027-01-06T14:00:00Z`. An ordinary note stores `dueAt: null`.
 
 Errors include invalid input 400, missing/expired login 401, wrong owner 403, missing note 404 and duplicate email 409. Responses never include password hashes or other users' email addresses.
 
@@ -148,9 +148,9 @@ The database has a named volume and no public port. App ports bind to server loo
 
 The current deployment uses the existing Google Cloud Ubuntu server and its Caddy proxy. Note Board is a separate `note-board-prod` Compose project. Caddy serves the web at `https://notes.35.214.235.227.sslip.io` and strips `/api` before forwarding to API port 4200. Web port 3300 is loopback-only. The database volume is separate from the server's other apps.
 
-`mobile/eas.json` has an Android preview APK profile, linked to [@valdemar98/note-board](https://expo.dev/accounts/valdemar98/projects/note-board). Its preview `EXPO_PUBLIC_API_URL` is the public Note Board HTTPS API. [The build](https://expo.dev/accounts/valdemar98/projects/note-board/builds/a1e9144c-099f-4434-b9c4-c8399b9c2948) finished within the verified free quota. The actual upload archive excluded private environment files, caches and dependencies. The downloaded APK passed ZIP checks and contains the correct package name and public API URL. Its server copy is also available through Caddy, so the download does not depend on Expo's expiry date. Physical installation/runtime testing remains open. For another build, check the free quota and run `npx eas-cli@27.11.0 build --platform android --profile preview` from `mobile/`.
+`mobile/eas.json` has an Android preview APK profile, linked to [@valdemar98/note-board](https://expo.dev/accounts/valdemar98/projects/note-board). Its preview `EXPO_PUBLIC_API_URL` is the public Note Board HTTPS API. [The build](https://expo.dev/accounts/valdemar98/projects/note-board/builds/aef18449-2fac-4ede-8ca4-af29a5c2d769) finished within the verified free quota. The actual upload archive excluded private environment files, caches and dependencies. The downloaded APK passed ZIP checks and contains the correct package name and public API URL. Its server copy is also available through Caddy, so the download does not depend on Expo's expiry date. Physical installation/runtime testing remains open. For another build, check the free quota and run `npx eas-cli@27.11.0 build --platform android --profile preview` from `mobile/`.
 
-For iPhone testing, `expo-updates` and an iOS runtime setting provide a hosted Expo Go preview. It was published on the separate Expo branch `iphone-preview` using the free plan. The iOS export was checked to contain the public HTTPS API URL. This setup does not add update support to the existing Android APK. To publish a new iPhone preview, run `npx eas-cli@27.11.0 update --branch iphone-preview --platform ios --environment preview --message "Describe the change"` from `mobile/`. The command exports and uploads the mobile bundle; it does not start a development server. The QR code above opens the latest iPhone preview from that branch.
+For iPhone testing, `expo-updates` and an iOS runtime setting provide a hosted Expo Go preview. It was published on the separate Expo branch `iphone-preview` using the free plan. The iOS export was checked to contain the public HTTPS API URL. To publish a new iPhone preview, run `npx eas-cli@27.11.0 update --branch iphone-preview --platform ios --environment preview --message "Describe the change"` from `mobile/`. The command exports and uploads the mobile bundle; it does not start a development server. The QR code above opens the latest iPhone preview from that branch.
 
 ## AI assistance
 
