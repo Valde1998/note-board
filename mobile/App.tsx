@@ -163,11 +163,25 @@ export default function App() {
               ListHeaderComponent={
                 <View style={styles.filters}>
                   <Text>Search notes</Text>
-                  <TextInput accessibilityLabel="Search notes" style={styles.input} value={search} onChangeText={setSearch} placeholder="Title or content" autoCorrect={false} returnKeyType="search" />
+                  <TextInput
+                    accessibilityLabel="Search notes"
+                    style={styles.input}
+                    value={search}
+                    onChangeText={setSearch}
+                    placeholder="Title or content"
+                    autoCorrect={false}
+                    returnKeyType="search"
+                  />
                   <Text>Filter by tag</Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tagRow} keyboardShouldPersistTaps="handled">
                     {["", ...tags].map((name) => (
-                      <Pressable key={name || "all"} onPress={() => setTag(name)} accessibilityRole="button" accessibilityState={{ selected: tag === name }} style={[styles.chip, tag === name && styles.activeChip]}>
+                      <Pressable
+                        key={name}
+                        onPress={() => setTag(name)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: tag === name }}
+                        style={[styles.chip, tag === name && styles.activeChip]}
+                      >
                         <Text style={tag === name ? styles.activeText : styles.chipText}>{name || "All tags"}</Text>
                       </Pressable>
                     ))}
@@ -175,9 +189,19 @@ export default function App() {
                   <Text style={styles.muted}>{visibleNotes.length} {visibleNotes.length === 1 ? "note" : "notes"}</Text>
                 </View>
               }
-              ListEmptyComponent={<Text style={styles.muted}>{notes.length ? "No notes match your search or tag." : "No notes yet. Create one in the web app."}</Text>}
+              ListEmptyComponent={
+                <Text style={styles.muted}>
+                  {notes.length ? "No notes match your search or tag." : "No notes yet. Create one in the web app."}
+                </Text>
+              }
               renderItem={({ item }) => (
-                <Pressable onPress={() => setSelectedId(item.id)} disabled={busy} accessibilityRole="button" accessibilityLabel={`Open ${item.title}`} style={styles.card}>
+                <Pressable
+                  onPress={() => setSelectedId(item.id)}
+                  disabled={busy}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open ${item.title}`}
+                  style={styles.card}
+                >
                   <Text style={styles.kind}>{item.kind === "REMINDER" ? "Reminder" : "Note"}</Text>
                   <Text style={styles.title}>{item.title}</Text>
                   <Text style={styles.muted}>By {item.owner.name}</Text>
