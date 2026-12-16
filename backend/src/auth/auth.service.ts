@@ -66,7 +66,6 @@ export class AuthService {
   }
 
   async updateProfile(id: number, dto: ProfileDto) {
-    await this.me(id);
     await this.users.update(id, { name: dto.name, bio: dto.bio });
     return this.me(id);
   }
