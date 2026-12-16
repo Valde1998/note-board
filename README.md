@@ -1,20 +1,20 @@
 # Note Board
 
-Valdemar Degn Thyboe Christensen (`Valde1998`) Â· Individual Full-stack exam project
+Valdemar Degn Thyboe Christensen (`Valde1998`) · Individual Full-stack exam project
 
-[GitHub repository](https://github.com/Valde1998/note-board) Â· [Official assignment](https://ek.itslearning.com/main.aspx?CourseID=7577&ElementID=1581629&ElementType=131072)
+[GitHub repository](https://github.com/Valde1998/note-board) · [Official assignment](https://ek.itslearning.com/main.aspx?CourseID=7577&ElementID=1581629&ElementType=131072)
 
 Note Board is a small app for shared notes and reminders. Users can register, log in and edit their name and bio. The web app can create, read, edit and delete notes. The mobile app can read, search and filter the same notes. Reminders show a due date; they do not send notifications.
 
-[Start](#daily-start) Â· [Setup](#first-time-setup) Â· [Structure](#structure) Â· [API](#api) Â· [Checks](#checks) Â· [Hosting](#hosting) Â· [AI](#ai-assistance)
+[Start](#daily-start) · [Setup](#first-time-setup) · [Structure](#structure) · [API](#api) · [Checks](#checks) · [Hosting](#hosting) · [AI](#ai-assistance)
 
 ## Try it
 
-[Open Note Board](https://notes.35.214.235.227.sslip.io) Â· [Download Android APK](https://notes.35.214.235.227.sslip.io/note-board.apk)
+[Open Note Board](https://notes.35.214.235.227.sslip.io) · [Download Android APK](https://notes.35.214.235.227.sslip.io/note-board.apk)
 
 iPhone: [open the Expo Go QR code](https://qr.expo.dev/eas-update?projectId=17cec8e7-82c3-4334-b79e-08c3ceb54920&branchId=01a27c19-51e1-7fca-aeff-76bf809f5dba). Sign in to Expo Go with the project's account (`valdemar98`), scan with Camera and open in Expo Go. This hosted preview uses the public API and works without a local Expo server or the computer's Wi-Fi. Expo Go previews require project membership; the Android APK is the public mobile download for reviewers.
 
-Local web: http://localhost:3300 Â· API: http://localhost:4200
+Local web: http://localhost:3300 · API: http://localhost:4200
 
 Demo accounts: `alice@example.com` and `bob@example.com`, both with password `NoteBoard123!`. All logged-in users can read all notes. Only a note's owner can edit or delete it. There is one user role and no admin account. Passwords are hashed with bcrypt. JWTs stay in client memory and expire after 30 minutes; reloading the web page requires another login.
 
@@ -84,7 +84,7 @@ For Expo Go on a phone, join the computer's Wi-Fi and set `EXPO_PUBLIC_API_URL` 
 | `database/` | PostgreSQL schema and container initialisation |
 | `bruno/` | Ordered requests for login, CRUD and two-user access checks |
 
-Both clients call the same NestJS REST API: controller â†’ DTO validation â†’ service â†’ TypeORM repository â†’ PostgreSQL. The guard checks the JWT and current user. The service checks ownership using the token's user ID. Clients cannot choose another owner. Note and tag changes are saved in one transaction.
+Both clients call the same NestJS REST API: controller → DTO validation → service → TypeORM repository → PostgreSQL. The guard checks the JWT and current user. The service checks ownership using the token's user ID. Clients cannot choose another owner. Note and tag changes are saved in one transaction.
 
 `users` has a one-to-many relation to `notes` through `owner_id`. `notes` and `tags` have a many-to-many relation through `note_tags`. Its composite primary key prevents duplicate pairs. Deleting a note deletes its join rows, while shared tags remain available. Automatic TypeORM schema changes are disabled.
 
@@ -108,18 +108,18 @@ Send JSON. Protected routes require `Authorization: Bearer <token>`.
 
 | Method | Route | Access | Body/result |
 | --- | --- | --- | --- |
-| POST | `/auth/register` | Anyone | name, email, password â†’ token and user |
-| POST | `/auth/login` | Anyone | email, password â†’ token and user |
+| POST | `/auth/register` | Anyone | name, email, password → token and user |
+| POST | `/auth/login` | Anyone | email, password → token and user |
 | GET | `/auth/me` | Logged in | Current user's id, name, email and bio |
-| PUT | `/auth/me` | Logged in | name, bio â†’ updated user |
+| PUT | `/auth/me` | Logged in | name, bio → updated user |
 | GET | `/notes` | Logged in | Shared notes, owners and tags |
 | GET | `/notes/:id` | Logged in | One note |
-| POST | `/notes` | Logged in | Note fields â†’ new note |
-| PUT | `/notes/:id` | Owner | Note fields â†’ updated note |
-| DELETE | `/notes/:id` | Owner | No body â†’ 204 |
+| POST | `/notes` | Logged in | Note fields → new note |
+| PUT | `/notes/:id` | Owner | Note fields → updated note |
+| DELETE | `/notes/:id` | Owner | No body → 204 |
 | GET | `/tags` | Logged in | Available tags |
 
-Note fields are `title` (1â€“100 characters), `content` (1â€“2000), `kind` (`NOTE` or `REMINDER`), `dueAt` and `tags` (up to five names, each 1â€“30 characters). Tags are trimmed, lowercased and deduplicated. A reminder needs an ISO date/time with a time zone, such as `2027-01-06T14:00:00Z`. An ordinary note stores `dueAt: null`.
+Note fields are `title` (1–100 characters), `content` (1–2000), `kind` (`NOTE` or `REMINDER`), `dueAt` and `tags` (up to five names, each 1–30 characters). Tags are trimmed, lowercased and deduplicated. A reminder needs an ISO date/time with a time zone, such as `2027-01-06T14:00:00Z`. An ordinary note stores `dueAt: null`.
 
 Errors include invalid input 400, missing/expired login 401, wrong owner 403, missing note 404 and duplicate email 409. Responses never include password hashes or other users' email addresses.
 
