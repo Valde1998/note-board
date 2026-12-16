@@ -6,7 +6,7 @@ Valdemar Degn Thyboe Christensen (`Valde1998`) · Individual Full-stack exam pro
 
 Note Board is a small app for shared notes and reminders. Users can register, log in and edit their name and bio. The web app can create, read, edit and delete notes. The mobile app can read, search and filter the same notes. Reminders show a due date; they do not send notifications.
 
-[Start](#daily-start) · [Setup](#first-time-setup) · [Structure](#structure) · [API](#api) · [Checks](#checks) · [Hosting](#hosting) · [AI](#ai-assistance)
+[Start](#daily-start) · [Setup](#first-time-setup) · [Code flow](#follow-one-save) · [Structure](#structure) · [API](#api) · [Checks](#checks) · [Hosting](#hosting) · [AI](#ai-assistance)
 
 ## Try it
 
@@ -94,13 +94,32 @@ API/TypeScript fields use camelCase; SQL uses snake_case. Nest files follow name
 
 Start here to understand the main flow:
 
-1. `web/app/components/NoteForm.tsx` collects the title, content, date and tags.
-2. `saveNote` in `web/app/page.tsx` sends POST or PUT through `web/app/lib/api.ts`.
-3. `backend/src/notes/notes.controller.ts` receives the request. The guard checks login and the DTO validates input.
-4. `backend/src/notes/notes.service.ts` checks the owner and saves the note and tags in one transaction.
-5. TypeORM maps the entities to the tables in `database/schema.sql`. The API returns the saved note to the page.
+```mermaid
+sequenceDiagram
+    participant Web as Web form
+    participant API as NestJS API
+    participant DB as PostgreSQL
+    Web->>API: POST or PUT with token and note
+    API->>API: Check login, input and owner
+    API->>DB: Save note and tags with TypeORM
+    DB-->>API: Saved data
+    API-->>Web: Saved note as JSON
+    Web->>Web: Update the list on screen
+```
 
-The mobile app reads the same data with GET `/notes`. Pressing Refresh loads the current list again.
+1. [NoteForm.tsx](web/app/components/NoteForm.tsx) collects the title, content, date and tags.
+2. `saveNote` in [page.tsx](web/app/page.tsx) sends POST or PUT through [api.ts](web/app/lib/api.ts).
+3. [notes.controller.ts](backend/src/notes/notes.controller.ts) receives the request. The guard checks login and the DTO validates input.
+4. [notes.service.ts](backend/src/notes/notes.service.ts) checks the owner and saves the note and tags in one transaction.
+5. TypeORM maps the entities to the tables in [schema.sql](database/schema.sql). The API returns the saved note to the page, which adds it to the list or replaces the old version.
+
+Saving uses one POST or PUT request. Deleting uses one DELETE request and removes the note from the list on screen. There is no extra GET after either action. Refresh loads changes made by other users. The mobile app reads the same data with GET `/notes`.
+
+PostgreSQL saves the data before the API responds. React state then holds the notes shown on screen. Reloading the page clears the login and cached list; the saved notes remain in the database.
+
+A DTO lists the rules for incoming fields. A TypeORM repository provides methods such as `find` and `save` for working with a table.
+
+Registration and login first store the returned session, then load the notes. If loading fails, the user can retry with Refresh. Web and mobile requests time out after 15 seconds and show a readable connection error.
 
 ## API
 
