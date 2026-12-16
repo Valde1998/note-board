@@ -52,7 +52,6 @@ export default function Home() {
     const list = await request<Note[]>("/notes", "GET", token);
     setNotes(list);
     setTag((current) => list.some((note) => note.tags.some((item) => item.name === current)) ? current : "");
-    return list;
   }
 
   function authenticate(mode: "login" | "register", input: AuthInput) {
@@ -80,8 +79,8 @@ export default function Home() {
         selected ? `/notes/${selected.id}` : "/notes",
         selected ? "PUT" : "POST", login.token, input,
       );
-      const list = await loadNotes(login.token);
-      setSelected(list.find((note) => note.id === saved.id) || saved);
+      await loadNotes(login.token);
+      setSelected(saved);
       setConfirmDelete(false);
       setView("detail");
       setMessage("Note saved.");
@@ -139,11 +138,29 @@ export default function Home() {
           {view === "notes" && (
             <section aria-labelledby="notes-heading">
               <div className="toolbar"><div><h2 id="notes-heading">Shared notes</h2><p className="muted">Read everyone's notes, and manage your own.</p></div>
-                <button className="secondary" disabled={busy} onClick={() => run(async () => { await loadNotes(login.token); setMessage("Notes refreshed."); })}>Refresh</button>
+                <button
+                  className="secondary"
+                  disabled={busy}
+                  onClick={() => run(async () => {
+                    await loadNotes(login.token);
+                    setMessage("Notes refreshed.");
+                  })}
+                >
+                  Refresh
+                </button>
               </div>
               <div className="filters panel">
-                <label>Search<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search title or content" /></label>
-                <label>Tag<select value={tag} onChange={(event) => setTag(event.target.value)}><option value="">All tags</option>{tagNames.map((name) => <option key={name}>{name}</option>)}</select></label>
+                <label>
+                  Search
+                  <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search title or content" />
+                </label>
+                <label>
+                  Tag
+                  <select value={tag} onChange={(event) => setTag(event.target.value)}>
+                    <option value="">All tags</option>
+                    {tagNames.map((name) => <option key={name}>{name}</option>)}
+                  </select>
+                </label>
                 <label className="checkbox"><input type="checkbox" checked={mine} onChange={(event) => setMine(event.target.checked)} />My notes only</label>
               </div>
               <p className="muted">{shown.length} {shown.length === 1 ? "note" : "notes"}</p>
@@ -154,12 +171,25 @@ export default function Home() {
                   <h3>{note.title}</h3><p className="preview">{note.content}</p>
                   <NoteTags note={note} />
                   {note.kind === "REMINDER" && note.dueAt && <p className="muted">Due {new Date(note.dueAt).toLocaleString()}</p>}
-                  <div className="toolbar card-footer"><span className="muted">By {note.owner.name}</span><button className="secondary" disabled={busy} onClick={() => openNote(note)}>Open note</button></div>
+                  <div className="toolbar card-footer">
+                    <span className="muted">By {note.owner.name}</span>
+                    <button className="secondary" disabled={busy} onClick={() => openNote(note)}>
+                      Open note
+                    </button>
+                  </div>
                 </article>
               ))}</div>
             </section>
           )}
-          {view === "editor" && <NoteForm key={selected?.id ?? "new"} note={selected} busy={busy} onSave={saveNote} onCancel={() => setView(selected ? "detail" : "notes")} />}
+          {view === "editor" && (
+            <NoteForm
+              key={selected?.id ?? "new"}
+              note={selected}
+              busy={busy}
+              onSave={saveNote}
+              onCancel={() => setView(selected ? "detail" : "notes")}
+            />
+          )}
           {view === "profile" && <ProfileForm user={login.user} busy={busy} onSave={saveProfile} />}
           {view === "detail" && selected && (
             <article className="panel detail">
@@ -170,8 +200,19 @@ export default function Home() {
               <p className="note-content">{selected.content}</p><NoteTags note={selected} />
               {selected.ownerId === login.user.id && (
                 <div className="owner-actions">
-                  <div className="actions"><button disabled={busy} onClick={() => setView("editor")}>Edit note</button><button className="danger" disabled={busy} onClick={() => setConfirmDelete(true)}>Delete note</button></div>
-                  {confirmDelete && <div className="confirm-box" role="alert"><p>Delete “{selected.title}”? This cannot be undone.</p><div className="actions"><button className="danger" disabled={busy} onClick={deleteNote}>Confirm delete</button><button className="secondary" disabled={busy} onClick={() => setConfirmDelete(false)}>Keep note</button></div></div>}
+                  <div className="actions">
+                    <button disabled={busy} onClick={() => setView("editor")}>Edit note</button>
+                    <button className="danger" disabled={busy} onClick={() => setConfirmDelete(true)}>Delete note</button>
+                  </div>
+                  {confirmDelete && (
+                    <div className="confirm-box" role="alert">
+                      <p>Delete “{selected.title}”? This cannot be undone.</p>
+                      <div className="actions">
+                        <button className="danger" disabled={busy} onClick={deleteNote}>Confirm delete</button>
+                        <button className="secondary" disabled={busy} onClick={() => setConfirmDelete(false)}>Keep note</button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </article>
