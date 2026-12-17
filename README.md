@@ -6,7 +6,7 @@ Valdemar Degn Thyboe Christensen (`Valde1998`) · Individual Full-stack exam pro
 
 Note Board is a small app for shared notes and reminders. Users can register, log in and edit their name and bio. The web app can create, read, edit and delete notes. The mobile app can read, search and filter the same notes. Reminders show a due date; they do not send notifications.
 
-[Start](#daily-start) · [Setup](#first-time-setup) · [Code flow](#follow-one-save) · [Structure](#structure) · [API](#api) · [Checks](#checks) · [Hosting](#hosting) 
+[Start](#daily-start) · [Setup](#first-time-setup) · [Code flow](#follow-one-save) · [Structure](#structure) · [API](#api) · [Checks](#checks) · [Hosting](#hosting) · [AI agents](#ai-agents)
 
 ## Try it
 
@@ -173,3 +173,9 @@ The current deployment uses the existing Google Cloud Ubuntu server and its Cadd
 `mobile/eas.json` has an Android preview APK profile, linked to [@valdemar98/note-board](https://expo.dev/accounts/valdemar98/projects/note-board). Its preview `EXPO_PUBLIC_API_URL` is the public Note Board HTTPS API. [The build](https://expo.dev/accounts/valdemar98/projects/note-board/builds/aef18449-2fac-4ede-8ca4-af29a5c2d769) finished within the verified free quota. The actual upload archive excluded private environment files, caches and dependencies. The downloaded APK passed ZIP checks and contains the correct package name and public API URL. Its server copy is also available through Caddy, so the download does not depend on Expo's expiry date. Physical installation/runtime testing remains open. For another build, check the free quota and run `npx eas-cli@27.11.0 build --platform android --profile preview` from `mobile/`.
 
 For iPhone testing, `expo-updates` and an iOS runtime setting provide a hosted Expo Go preview. It was published on the separate Expo branch `iphone-preview` using the free plan. The iOS export was checked to contain the public HTTPS API URL. To publish a new iPhone preview, run `npx eas-cli@27.11.0 update --branch iphone-preview --platform ios --environment preview --message "Describe the change"` from `mobile/`. The command exports and uploads the mobile bundle; it does not start a development server. The QR code above opens the latest iPhone preview from that branch.
+
+## AI agents
+
+Follow [First-time setup](#first-time-setup), then open the main `note-board` folder in Codex. Ask the agent to read this README, the linked assignment and [AGENTS.md](AGENTS.md) before making changes. AGENTS.md contains the project rules and checks.
+
+Give the agent one small task at a time. Review its diff and run the relevant [checks](#checks) before keeping a change. Keep private environment files out of Git, and make sure you can explain the result yourself.
