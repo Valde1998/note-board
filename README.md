@@ -6,7 +6,7 @@ Valdemar Degn Thyboe Christensen (`Valde1998`) · Individual Full-stack exam pro
 
 Note Board is a small app for shared notes and reminders. Users can register, log in and edit their name and bio. The web app can create, read, edit and delete notes. The mobile app can read, search and filter the same notes. Reminders show a due date; they do not send notifications.
 
-[Start](#daily-start) · [Setup](#first-time-setup) · [Code flow](#follow-one-save) · [Structure](#structure) · [API](#api) · [Checks](#checks) · [Hosting](#hosting) · [AI](#ai-assistance)
+[Start](#daily-start) · [Setup](#first-time-setup) · [Code flow](#follow-one-save) · [Structure](#structure) · [API](#api) · [Checks](#checks) · [Hosting](#hosting) 
 
 ## Try it
 
@@ -174,8 +174,3 @@ The current deployment uses the existing Google Cloud Ubuntu server and its Cadd
 
 For iPhone testing, `expo-updates` and an iOS runtime setting provide a hosted Expo Go preview. It was published on the separate Expo branch `iphone-preview` using the free plan. The iOS export was checked to contain the public HTTPS API URL. To publish a new iPhone preview, run `npx eas-cli@27.11.0 update --branch iphone-preview --platform ios --environment preview --message "Describe the change"` from `mobile/`. The command exports and uploads the mobile bundle; it does not start a development server. The QR code above opens the latest iPhone preview from that branch.
 
-## AI assistance
-
-OpenAI Codex assisted substantially with the implementation, configuration, checks and documentation. Work was divided into database/API, web and mobile changes, followed by review and integration checks. Valdemar must review the code and be able to explain and change it at the exam.
-
-For further AI work, read the assignment, this README and `AGENTS.md`. Keep changes small, review the diff, use the isolated test database and run checks relevant to the change. Update the documented behaviour and test status. Never commit secrets or submit the exam assignment automatically.
