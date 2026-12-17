@@ -22,20 +22,23 @@ Demo accounts: `alice@example.com` and `bob@example.com`, both with password `No
 
 On this configured computer, make sure PostgreSQL is running. Open terminals in this checkout, then run:
 
+API terminal:
+
 ```powershell
-# API terminal
 cd backend
 npm start
 ```
 
+Web terminal:
+
 ```powershell
-# Web terminal
 cd web
 npm start
 ```
 
+Mobile terminal, when needed:
+
 ```powershell
-# Mobile terminal, when needed
 cd mobile
 npm start
 ```
